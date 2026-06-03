@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Start-Process -NoNewWindow -FilePath \".venv\\\\Scripts\\\\python.exe\" -ArgumentList \"app.py\" -RedirectStandardOutput \"server.log\" -RedirectStandardError \"server.err\")"
+    ]
+  }
+}
