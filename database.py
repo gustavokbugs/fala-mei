@@ -71,6 +71,43 @@ def insert_transacao(tipo, valor, descricao, categoria):
     return transacao_id
 
 
+def get_transacoes(limit=50):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        """
+        SELECT id, tipo, valor, descricao, categoria, data_registro
+        FROM transacoes
+        ORDER BY data_registro DESC
+        LIMIT ?
+        """,
+        (limit,),
+    )
+    rows = cursor.fetchall()
+    conn.close()
+    return [
+        {
+            "id": r["id"],
+            "tipo": r["tipo"],
+            "valor": float(r["valor"]),
+            "descricao": r["descricao"] or "",
+            "categoria": r["categoria"] or "",
+            "quando": r["data_registro"],
+        }
+        for r in rows
+    ]
+
+
+def delete_transacao(transacao_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM transacoes WHERE id = ?", (transacao_id,))
+    conn.commit()
+    deleted = cursor.rowcount
+    conn.close()
+    return deleted > 0
+
+
 def get_dashboard_data(teto_mei_anual, das_percentual, reserva_percentual):
     conn = get_connection()
     cursor = conn.cursor()

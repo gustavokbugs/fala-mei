@@ -14,11 +14,12 @@ from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 
 from ai import interpretar_mensagem
-from database import get_dashboard_data, init_db, insert_transacao
+from database import delete_transacao, get_dashboard_data, get_transacoes, init_db, insert_transacao
 
 load_dotenv()
 
 app = Flask(__name__)
+init_db()
 
 logging.basicConfig(level=logging.INFO)
 
@@ -135,6 +136,29 @@ def api_dashboard():
     except Exception as exc:
         logging.exception("Erro em /api/dashboard: %s", exc)
         return error_response("Não foi possível carregar o dashboard no momento.", 500)
+
+
+@app.route("/api/transacoes", methods=["GET"])
+def api_transacoes():
+    try:
+        limit = int(request.args.get("limit", 50))
+        txs = get_transacoes(limit)
+        return jsonify({"success": True, "data": txs})
+    except Exception as exc:
+        logging.exception("Erro em /api/transacoes: %s", exc)
+        return error_response("Não foi possível carregar as transações.", 500)
+
+
+@app.route("/api/transacoes/<int:transacao_id>", methods=["DELETE"])
+def api_delete_transacao(transacao_id):
+    try:
+        ok = delete_transacao(transacao_id)
+        if not ok:
+            return error_response("Transação não encontrada.", 404)
+        return jsonify({"success": True})
+    except Exception as exc:
+        logging.exception("Erro ao deletar transação: %s", exc)
+        return error_response("Não foi possível deletar a transação.", 500)
 
 
 @app.route("/api/precificacao", methods=["POST"])

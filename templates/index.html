@@ -1,152 +1,26 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="noite" data-anim="on">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Fala MEI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/falamei/styles.css">
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <div class="brand">
-        <h1>Fala MEI</h1>
-        <p>Gestão financeira clara para seu negócio.</p>
-      </div>
-      <button id="btn-precificacao" class="btn-nav">Calcular preço</button>
-    </aside>
+  <div id="root"></div>
 
-    <main class="content">
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
 
-      <!-- Tela Principal: chat (esq) + dashboard (dir) -->
-      <div id="view-principal" class="view active">
-        <div class="main-grid">
-
-          <section class="chat-panel">
-            <header class="panel-header">
-              <h2>Registro em Linguagem Natural</h2>
-              <p>Digite como você falaria no dia a dia. Eu organizo para você.</p>
-            </header>
-            <div id="chat-messages" class="chat-messages"></div>
-            <div class="chat-input-wrap">
-              <input id="chat-input" type="text" placeholder="Ex: recebi 150 de um corte hoje">
-              <button id="chat-send">Enviar</button>
-            </div>
-          </section>
-
-          <section class="dashboard-panel">
-            <header class="panel-header">
-              <h2>Seu negócio este mês</h2>
-            </header>
-
-            <div class="metrics-stack">
-              <article class="metric-card positivo">
-                <h3>Quanto você recebeu</h3>
-                <p id="card-receitas">R$ 0,00</p>
-              </article>
-              <article class="metric-card negativo">
-                <h3>Quanto você gastou</h3>
-                <p id="card-despesas">R$ 0,00</p>
-              </article>
-              <article class="metric-card neutro">
-                <h3>Lucro real</h3>
-                <p id="card-lucro">R$ 0,00</p>
-              </article>
-            </div>
-
-            <div class="teto-card">
-              <div class="teto-header">
-                <h3>Limite anual MEI</h3>
-                <span id="badge-teto" class="badge hidden">Atenção</span>
-              </div>
-              <p id="teto-texto">R$ 0,00 de R$ 81.000,00 — 0,00%</p>
-              <div class="progress-bar-wrap">
-                <div id="teto-progress" class="progress-bar" style="width: 0%"></div>
-              </div>
-            </div>
-
-            <div class="envelopes-panel">
-              <h3>Caixinha do Mês</h3>
-              <p class="envelopes-hint">Como dividir o que você recebeu</p>
-              <div class="envelopes-grid">
-                <article class="envelope das" id="envelope-das">
-                  <div class="envelope-top">
-                    <h4>Guardar para o imposto (6%)</h4>
-                    <span id="badge-das" class="badge-das hidden">Guardar</span>
-                  </div>
-                  <p id="env-das">R$ 0,00</p>
-                  <small id="das-lembrete" class="das-lembrete hidden">Separe antes de gastar</small>
-                </article>
-                <article class="envelope reserva">
-                  <h4>Reserva de emergência (10%)</h4>
-                  <p id="env-reserva">R$ 0,00</p>
-                </article>
-                <article class="envelope disponivel">
-                  <h4>Você pode gastar (84%)</h4>
-                  <p id="env-disponivel">R$ 0,00</p>
-                </article>
-              </div>
-            </div>
-          </section>
-
-        </div>
-      </div>
-
-      <!-- Tela de Precificação -->
-      <div id="view-precificacao" class="view">
-        <div class="pricing-view">
-          <button id="btn-voltar" class="btn-voltar">← Voltar</button>
-          <header class="panel-header">
-            <h2>Calcular Preço</h2>
-            <p>Descubra quanto cobrar para não trabalhar no prejuízo.</p>
-          </header>
-
-          <form id="precificacao-form" class="pricing-form">
-            <label class="full-width">
-              Nome do produto ou serviço
-              <input type="text" name="nome" placeholder="Ex: Bolo de dois andares" required>
-            </label>
-            <label>
-              Custo dos materiais / insumos (R$)
-              <input type="number" step="0.01" min="0" name="materiais" value="0">
-            </label>
-            <label>
-              Energia, gás ou água (R$)
-              <input type="number" step="0.01" min="0" name="energia" value="0">
-            </label>
-            <label>
-              Embalagem (R$)
-              <input type="number" step="0.01" min="0" name="embalagem" value="0">
-            </label>
-            <label>
-              Deslocamento (R$)
-              <input type="number" step="0.01" min="0" name="deslocamento" value="0">
-            </label>
-            <label>
-              Horas de produção
-              <input type="number" step="0.01" min="0" name="horas" value="0">
-            </label>
-            <label>
-              Quanto você quer ganhar por hora (R$)
-              <input type="number" step="0.01" min="0" name="valor_hora" value="0">
-            </label>
-            <label>
-              Margem de lucro desejada (%)
-              <input type="number" step="1" min="0" max="200" name="margem" value="20">
-            </label>
-            <button type="submit">Calcular</button>
-          </form>
-
-          <div id="pricing-results" class="pricing-results hidden"></div>
-        </div>
-      </div>
-
-    </main>
-  </div>
-
-  <script src="/static/app.js"></script>
+  <script src="/static/falamei/data.js"></script>
+  <script type="text/babel" src="/static/falamei/tweaks-panel.jsx"></script>
+  <script type="text/babel" src="/static/falamei/ui-bits.jsx"></script>
+  <script type="text/babel" src="/static/falamei/feed.jsx"></script>
+  <script type="text/babel" src="/static/falamei/pricing.jsx"></script>
+  <script type="text/babel" src="/static/falamei/app.jsx"></script>
 </body>
 </html>
